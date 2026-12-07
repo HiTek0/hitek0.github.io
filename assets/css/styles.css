@@ -1,0 +1,437 @@
+/* =============================================================================
+   styles.css  —  all styling for the site.
+   You normally do NOT need to edit this file. Colours come from content.js
+   (meta.accentColor). To recolour, change accentColor there.
+   ============================================================================= */
+
+/* ---- Design tokens ------------------------------------------------------- */
+:root {
+  --accent: #9A7B4F;            /* bronze — overwritten at runtime from content/site-wide.js */
+  --ink: #1f2a35;               /* main text colour (dark slate) */
+  --ink-soft: #55636f;          /* secondary text (slate-grey) */
+  --bg: #eef1f4;                /* page background (light cool grey) */
+  --bg-alt: #dde3ea;            /* alternating section background */
+  --white: #ffffff;
+  --panel: #d7dce3;             /* content boxes on inner pages (soft light grey) */
+  --overlay: rgba(22, 39, 58, 0.45);   /* navy darkening over hero images */
+  --intro-bg: rgba(22, 39, 58, 0.80);  /* translucent navy → the hero image shows through */
+  --footer-bg: #16273a;         /* medium navy footer */
+  --hairline: #c2a06a;          /* light-bronze line atop the intro panel / box underlines */
+  /* Lower-half static backdrop image (set at runtime from meta.backdrop) + the base
+     colour shown behind it so edges never flash a different colour.
+     NOTE: a url() inside a CSS variable resolves relative to the HTML page (not this
+     file), so this path is written from the page root — render.js also sets it to a
+     fully-resolved absolute URL at runtime. */
+  --backdrop: url("assets/images/blue-bronze-woven-soft.svg");
+  --backdrop-base: #0b1622;
+  --maxw: 980px;                /* content column width */
+  --nav-h: 64px;
+  --shadow: 0 6px 24px rgba(20, 40, 30, 0.12);
+  --radius: 10px;
+  /* Fonts (loaded from Google Fonts by render.js). --display is a stencil face,
+     fusion-style; --sans is its matching condensed sans for body text. */
+  --display: "Saira Stencil One", "Oswald", Impact, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Saira", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---- Reset / base -------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+/* Stop the rubber-band overscroll at the very top from sliding the sticky hero down
+   and revealing the backdrop above it. */
+html, body { overscroll-behavior-y: none; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; letter-spacing: 0.03em; text-transform: uppercase; }
+
+.container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+/* A button-style link, used for "Read the article" etc. */
+.btn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 9px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.9rem;
+  transition: background 0.2s, color 0.2s;
+}
+.btn:hover { background: var(--accent); color: var(--white); text-decoration: none; }
+
+/* =============================================================================
+   Navigation bar (sticky; transparent over the hero, solid after scrolling)
+   ============================================================================= */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 100;
+  transition: background 0.3s, box-shadow 0.3s;
+  background: transparent;
+}
+/* Solid state: added by JS on scroll, and always on non-landing (inner) pages. */
+.nav.solid {
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.nav__brand {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+.nav.solid .nav__brand { color: var(--ink); }
+/* Hover: tint the name bronze, no underline (works over hero + on inner pages). */
+.nav__brand:hover,
+.nav.solid .nav__brand:hover { color: var(--accent); text-decoration: none; }
+
+.nav__links {
+  display: flex;
+  gap: 26px;
+  list-style: none;
+  margin: 0; padding: 0;
+}
+.nav__links a {
+  color: var(--white);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+.nav.solid .nav__links a { color: var(--ink); }
+.nav__links a:hover,
+.nav__links a.active { border-bottom-color: var(--accent); text-decoration: none; }
+/* Current page: bold + white over the hero. On the solid (white) nav it stays dark
+   so it never disappears against the white bar. */
+.nav__links a.active { font-weight: 700; color: var(--white); }
+.nav.solid .nav__links a.active { color: var(--ink); }
+/* On hover, tint the word itself with the accent — on both the transparent nav over
+   the hero and the solid nav on inner pages (extra specificity beats the solid rule). */
+.nav__links a:hover,
+.nav.solid .nav__links a:hover { color: var(--accent); }
+
+/* Hamburger (hidden on desktop) */
+.nav__toggle {
+  display: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  width: 40px; height: 40px;
+  padding: 8px;
+}
+.nav__toggle span {
+  display: block;
+  height: 2px;
+  background: var(--white);
+  margin: 5px 0;
+  transition: background 0.3s;
+}
+.nav.solid .nav__toggle span { background: var(--ink); }
+
+/* Right cluster: page links + language switch + hamburger sit together on the
+   right; the brand stays on the left (the .nav itself is justify-content:space-between). */
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: 54px;   /* clear separation between the page links and the language switch */
+}
+
+/* Language switch (DE / EN). Inherits the nav's white-over-hero vs dark-on-solid
+   colour scheme, mirroring the page links. */
+.nav__lang {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Match the page links' box exactly (font-size / line-height / vertical padding /
+   border) so the EN·DE text sits on the same baseline as the menu and its active
+   bronze underline lands at the same height as an active page link's underline. */
+.nav__lang-btn {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 6px 0;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  letter-spacing: 0.06em;
+  color: var(--white);
+  opacity: 0.7;
+  border-bottom: 2px solid transparent;
+  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+}
+.nav.solid .nav__lang-btn { color: var(--ink); }
+.nav__lang-btn:hover { opacity: 1; color: var(--accent); }
+.nav__lang-btn.active {
+  opacity: 1;
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.nav__lang-sep {
+  color: var(--white);
+  opacity: 0.4;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.nav.solid .nav__lang-sep { color: var(--ink); }
+
+/* =============================================================================
+   HERO — sticky full-screen image. Its text is hidden until you start
+   scrolling, then fades in (name + quote). The intro panel below scrolls
+   up over it.
+   ============================================================================= */
+.hero-stack { position: relative; }
+
+.hero {
+  position: sticky;            /* stays pinned while the intro panel rises over it */
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--white);
+  overflow: hidden;            /* clip the parallax-zoomed background layer */
+  z-index: 0;
+}
+/* Background image lives on its own layer so render.js can gently zoom/parallax
+   it on scroll ("scrolling into the image") without breaking sticky. */
+.hero__bg {
+  position: absolute; inset: 0; z-index: 0;
+  background-size: cover;
+  background-position: center 15%;   /* render.js pans this downward on scroll (no zoom) */
+  will-change: background-position;
+}
+.hero::after {                 /* gentle gradient so revealed text stays readable */
+  content: "";
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(rgba(15,26,38,0.10), rgba(15,26,38,0.45));
+}
+/* Hidden on load; .revealed is added by render.js after a little scrolling. */
+.hero__inner {
+  position: relative; z-index: 2; max-width: 880px; padding: 0 24px;
+  opacity: 0; transform: translateY(34px);
+  transition: opacity 1s ease, transform 1s ease;
+}
+.hero__inner.revealed { opacity: 1; transform: none; }
+/* overflow-wrap lets a very long compound word (e.g. German "Technowissenschaft")
+   break instead of overflowing the box and getting clipped by .hero's overflow:hidden. */
+.hero__title { font-size: clamp(2.2rem, 6vw, 4rem); margin: 0 0 0.3em; overflow-wrap: break-word; }
+.hero__name { font-size: clamp(1.2rem, 3vw, 1.7rem); margin: 0; font-weight: 400; }
+.hero__subtitle { font-size: 1rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; margin: 0.8em 0 0; }
+/* Rotating quote under the name: one in-flow element (grows to fit on any screen) that
+   fades out, swaps text, and fades back in. No fixed height → mobile-safe. */
+.hero__quote { display: block; font-family: var(--sans); font-style: italic; font-size: 1.2rem; margin: 1.8em 0 0; opacity: 0.95; transition: opacity 0.5s ease; }
+.hero__quote.is-fading { opacity: 0; }
+.hero__quote-author { display: block; font-style: normal; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; margin-top: 0.8em; }
+/* Arrow only (no "SCROLL" text), hidden until render.js reveals it after 10s. */
+.hero__scroll { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 2; color: var(--white); opacity: 0; transition: opacity 0.9s ease; }
+.hero__scroll.visible { opacity: 0.85; }
+.hero__scroll::after { content: "↓"; display: block; font-size: 1.7rem; animation: bob 1.8s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+/* Transparent scroll room: while you scroll through this, the pinned hero (with
+   its now-revealed text) stays on screen — THEN the intro panel rises over it.
+   This is what separates "text appears" from "shadow appears". */
+.reveal-gap { height: 45vh; }
+
+/* =============================================================================
+   INTRO panel — slides up over the hero. Its background is translucent so the
+   sticky hero image shows through behind the introductory text.
+   ============================================================================= */
+.intro {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  color: var(--white);
+  background: var(--intro-bg);                   /* translucent → the willow image shows through */
+  border-top: 3px solid var(--hairline);         /* the thick bright green-yellow line atop the panel */
+  /* Full-width shadow gradient cast upward onto the image as the panel rises. */
+  box-shadow: 0 -34px 70px -12px rgba(0, 0, 0, 0.78);
+  padding: 100px 0;
+}
+.intro__inner { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 0 24px; text-align: center; }
+.intro__photo { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; margin: 0 auto 28px; display: block; box-shadow: var(--shadow); }
+.intro h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 0.6em; }
+.intro h2::after { content: ""; display: block; width: 48px; height: 3px; background: var(--accent); margin: 14px auto 0; }
+.intro p { font-size: 1.12rem; opacity: 0.94; margin: 0.5em 0 0; }   /* small gap between the bio lines */
+.intro p:first-of-type { margin-top: 0; }                            /* first line sits under the heading */
+.intro p:last-of-type { margin-top: 1.3em; }                         /* a bit more air before "Thematic focus" */
+
+/* =============================================================================
+   STATIC BACKDROP — a viewport-pinned woven layer behind the whole landing page.
+   position:fixed pins it on ALL devices (iOS supports this; it only ignores
+   background-attachment:fixed). It sits at z-index:-1, so the opaque hero and the
+   translucent intro (over the sticky hero) hide it up top; it shows through the
+   transparent .boxes and .footer below, which then scroll over a static surface.
+   Swap the look by changing meta.backdrop in content/site-wide.js (it sets --backdrop).
+   ============================================================================= */
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  /* --backdrop-base shows behind the image so edges never flash a different colour */
+  background: var(--backdrop-base) var(--backdrop) center / cover no-repeat;
+}
+
+/* =============================================================================
+   BOXES — three clickable cards (News / Projects / CV) with text below,
+   like the feature section at the foot of the fusion-festival page.
+   Background is transparent so the static .site-backdrop shows through; text is
+   white to read against the dark weave.
+   ============================================================================= */
+.boxes { position: relative; z-index: 2; background: transparent; padding: 120px 0; }
+/* The boxes row spans a wider column than the rest of the site so it fills more
+   of a desktop screen (the shared .container is 980px; this is wider). */
+.boxes .container { max-width: 1240px; }
+.boxes__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; }
+.box { display: flex; flex-direction: column; text-decoration: none; color: var(--white); transition: transform 0.25s ease; }
+.box:hover { transform: translateY(-6px); text-decoration: none; }
+/* 3 / 4 matches the source images (960×1280) so they show in full with no crop;
+   object-fit: cover only kicks in (cropping overflow, never distorting) if an image
+   has a different ratio. Square corners (no border-radius). */
+.box__img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 0; box-shadow: var(--shadow); }
+.box__title { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.03em; font-size: 1.6rem; margin: 22px 0 10px; }
+.box__title::after { content: ""; display: block; width: 40px; height: 3px; background: var(--hairline); margin-top: 12px; transition: width 0.25s ease; }
+.box:hover .box__title::after { width: 72px; }
+/* Description under each box: brighter + a touch heavier so it reads clearly
+   against the busy woven backdrop. */
+.box__text { color: rgba(255, 255, 255, 0.92); font-size: 1.12rem; font-weight: 500; line-height: 1.5; margin: 0; }
+
+/* =============================================================================
+   Inner pages (Writing, CV, News) — shared page header + content blocks
+   ============================================================================= */
+.page { padding: calc(var(--nav-h) + 60px) 0 80px; }
+.page__head { margin-bottom: 48px; }
+/* Section image on an inner page (same picture as the matching landing card),
+   shown below the heading. Whole image — natural ratio, capped width, square corners,
+   with a bronze accent line on top and a soft panel shadow. */
+.page__banner { width: 100%; max-width: 340px; height: auto; border-radius: 0; border-top: 3px solid var(--hairline); margin: 22px 0 28px; box-shadow: 0 10px 30px -8px rgba(20, 32, 48, 0.45); }
+/* The header (title + image + intro) sits directly on the woven backdrop, so its
+   text is light to read against the dark pattern. */
+.page__head h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 0.3em; color: var(--white); }
+.page__head h1::after { content: ""; display: block; width: 56px; height: 3px; background: var(--hairline); margin-top: 14px; }
+.page__intro { color: rgba(255, 255, 255, 0.92); max-width: 60ch; font-size: 1.05rem; }
+
+/* The actual content sits in light "boxes" on top of the backdrop, so all the entry
+   text stays readable. CV is one panel; News and Projects use per-item cards. */
+#cv-body, .card, .entry {
+  background: var(--panel);
+  border-top: 3px solid var(--hairline);
+  box-shadow: 0 12px 34px -10px rgba(8, 16, 28, 0.6);
+}
+#cv-body { padding: 30px 32px; }
+
+/* Writing list — each project/publication is its own box, stacked one under the other. */
+.entry { padding: 24px 28px; margin-bottom: 28px; transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease; }
+.entry:last-child { margin-bottom: 0; }
+.entry__meta { font-size: 0.85rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+.entry h3 { font-size: 1.35rem; margin: 6px 0 8px; }
+.entry p { margin: 0; color: var(--ink-soft); }
+/* A box that links somewhere: whole box is clickable; on hover it turns navy with
+   white text and lifts slightly. */
+a.entry { display: block; color: inherit; text-decoration: none; }
+a.entry:hover { background: var(--footer-bg); transform: translateY(-3px); box-shadow: 0 18px 42px -12px rgba(8, 16, 28, 0.7); text-decoration: none; }
+a.entry:hover h3 { color: var(--white); }
+a.entry:hover .entry__meta { color: rgba(255, 255, 255, 0.75); }
+a.entry:hover p { color: rgba(255, 255, 255, 0.92); }
+
+/* CV */
+.cv-section { margin-bottom: 44px; }
+.cv-section h2 { font-size: 1.5rem; border-bottom: 2px solid var(--bg-alt); padding-bottom: 8px; }
+.cv-entry { display: grid; grid-template-columns: 140px 1fr; gap: 20px; padding: 14px 0; }
+.cv-entry__period { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+.cv-entry__title { font-weight: 600; }
+.cv-entry__place { color: var(--ink-soft); }
+.cv-entry__detail { color: var(--ink-soft); font-size: 0.95rem; margin-top: 4px; }
+
+/* News cards */
+.news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; }
+.card { overflow: hidden; display: flex; flex-direction: column; transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease; }
+.card__img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.card__body { padding: 20px; }
+.card__date { font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+.card h3 { margin: 6px 0 10px; font-size: 1.2rem; }
+.card p { margin: 0; color: var(--ink-soft); font-size: 0.97rem; }
+/* A card that links somewhere: whole card is clickable; on hover it turns navy with
+   white text and lifts slightly (matches the Projects boxes). */
+a.card { color: inherit; text-decoration: none; }
+a.card:hover { background: var(--footer-bg); transform: translateY(-3px); box-shadow: 0 18px 42px -12px rgba(8, 16, 28, 0.7); text-decoration: none; }
+a.card:hover h3 { color: var(--white); }
+a.card:hover .card__date { color: rgba(255, 255, 255, 0.75); }
+a.card:hover p { color: rgba(255, 255, 255, 0.92); }
+
+/* =============================================================================
+   Footer
+   ============================================================================= */
+/* The footer carries the same backdrop image. On inner pages (no .site-backdrop)
+   it uses its own background; background-attachment:fixed pins it on desktop and
+   gracefully falls back to a normal scroll on mobile. On the landing page it is
+   made transparent below so it shares the one continuous .site-backdrop. */
+.footer { background: var(--backdrop-base) var(--backdrop) center / cover no-repeat fixed; color: #d3dae2; padding: 48px 0; text-align: center; }
+/* Landing page: drop the footer's own background so the pinned .site-backdrop
+   shows through — the boxes and footer then sit on one unbroken static weave. */
+body[data-page="home"] .footer { background: transparent; }
+.footer a { color: var(--white); }
+.footer__links { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; list-style: none; padding: 0; }
+.footer__note { font-size: 0.9rem; opacity: 0.85; margin-top: 10px; }
+
+/* =============================================================================
+   Responsive (mobile)
+   ============================================================================= */
+@media (max-width: 760px) {
+  /* PLAN B — the static backdrop is kept PINNED on phones by default (try it!).
+     If it janks or jumps as the mobile address bar shows/hides, uncomment the two
+     rules below to revert to a normal scrolling background. The woven pattern and
+     white text still show — it just scrolls with the content instead of staying put. */
+  /* .site-backdrop { position: absolute; height: 100%; }
+     .footer { background-attachment: scroll; } */
+
+  .nav__toggle { display: block; }
+  .nav__links {
+    position: absolute;
+    top: var(--nav-h); right: 0; left: 0;
+    flex-direction: column;
+    gap: 0;
+    background: var(--white);
+    box-shadow: var(--shadow);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .nav__links.open { max-height: 320px; }
+  .nav__links a { color: var(--ink); padding: 14px 24px; border-bottom: 1px solid var(--bg-alt); }
+  .nav__links a:hover, .nav__links a.active { border-bottom-color: var(--bg-alt); background: var(--bg-alt); }
+
+  /* Boxes stack one-after-another on phones; trim the big desktop padding. */
+  .boxes { padding: 72px 0; }
+  .boxes .container { max-width: none; }
+  .boxes__grid { grid-template-columns: 1fr; gap: 36px; }
+  .cv-entry { grid-template-columns: 1fr; gap: 2px; }
+  .cv-entry__period { margin-bottom: 2px; }
+}

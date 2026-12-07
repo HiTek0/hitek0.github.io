@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- News & Notes (also exhibitions / links). Content from content/page-news.js. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loading…</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="news">
+  <!-- Static woven backdrop, pinned behind the content (same as the landing page). -->
+  <div class="site-backdrop"></div>
+  <nav class="nav" id="nav"></nav>
+
+  <main class="page">
+    <div class="container">
+      <div class="page__head" id="news-head"></div>
+      <div class="news-grid" id="news-grid"></div>
+    </div>
+  </main>
+
+  <footer class="footer" id="footer"></footer>
+
+  <!-- content scripts MUST come before render.js -->
+  <script src="content/site-wide.js"></script>
+  <script src="content/page-news.js"></script>
+  <script src="assets/js/render.js"></script>
+</body>
+</html>
